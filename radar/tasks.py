@@ -49,7 +49,7 @@ from radar.insights import (
     week_ads,
 )
 from radar.killswitch import agents_enabled
-from radar.llm import LLM, LLMError
+from radar.llm import LLM, LLMError, LLMUnavailable
 from radar.models import Opportunity
 from radar.notify import send_message
 from radar.profile import Profile, get_current_profile
@@ -315,9 +315,15 @@ def task_insights(deps: Deps) -> None:
     skills = [
         s for (row,) in deps.conn.execute("select skills from my_projects").fetchall() for s in row
     ]
-    ins = make_insights(
-        deps.llm, ads, stored.profile, sorted(set(skills)), deps.settings.draft_model
-    )
+    try:
+        ins = make_insights(
+            deps.llm, ads, stored.profile, sorted(set(skills)), deps.settings.draft_model
+        )
+    except LLMUnavailable as exc:
+        # Prolazan kvar provajdera (503/timeout) ne obara nedeljni workflow; uvid se preskače.
+        log.warning("uvid u tržište preskočen: %s", exc)
+        deps.send(f"Tržište ove nedelje: LLM nedostupan, uvid preskočen ({exc})"[:400])
+        return
     deps.send(format_insights(len(ads.ads), ins))
 
 
