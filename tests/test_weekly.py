@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from radar.config import Settings
 from radar.insights import Insights, PostOut, valid_repo_name
 from radar.killswitch import set_agents_enabled
+from radar.llm import LLMUnavailable
 from radar.profile import Profile, save_profile
 from radar.tasks import Deps, TaskError, run_task
 from tests.helpers import HashEmbedder, SchemaLLM
@@ -90,6 +91,20 @@ def test_insights_need_enough_ads_and_respect_kill_switch(conn):
     set_agents_enabled(conn, False)
     run_task(d, {"task": "insights"})
     assert "isključeni" in sent[1] and llm.calls == []
+
+
+class DownLLM:
+    def complete_json(self, **kw):
+        raise LLMUnavailable("GeminiError: Gemini nedostupan: ReadTimeout")
+
+
+def test_insights_skip_week_when_llm_unavailable(conn):
+    # Nedostupan LLM (503/timeout) ne obara nedeljni workflow: poruka i izlaz bez greške.
+    seed_week(conn, 6)
+    d, sent = deps(conn, DownLLM())
+    run_task(d, {"task": "insights"})
+    assert len(sent) == 1
+    assert "LLM nedostupan" in sent[0] and "ReadTimeout" in sent[0]
 
 
 def test_insights_schema_limits():
