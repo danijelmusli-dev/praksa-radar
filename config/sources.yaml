@@ -8,14 +8,17 @@ sources:
 
   - name: startuj-prakse
     type: html_generic
-    url: https://startuj.infostud.com/prakse
-    item: 'a.__job_card[href^="/posao/"]'
+    # startuj.infostud.com/prakse od decembra 2026. preusmerava (301) ovde; ime ostaje zbog istorije.
+    url: https://poslovi.infostud.com/oglasi-za-posao-praksa
+    item: '.search-job-card'
     title: h2
-    org: h3
-    location: '.ph-map-pin + div'
-    deadline: '.ph-clock + span'
-    pagination: 'a[href^="/prakse?page="]'
-    fixture: startuj.html
+    link: 'a[href*="/posao/"]'
+    org: '.tabler-icon-building-factory-2 + span'
+    location: '.tabler-icon-map-pin + span'
+    deadline: '.tabler-icon-clock-hour-3 + span'
+    pagination: 'a[href*="/oglasi-za-posao-praksa?page="]'
+    fixture: infostud-prakse.html
+    fixture_min: 2
 
   - name: vega-it
     type: html_generic
