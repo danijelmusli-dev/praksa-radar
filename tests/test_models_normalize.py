@@ -33,6 +33,15 @@ TODAY = date(2026, 11, 6)
             "https://mail.google.com/mail/u/0/#all/18c0ffee",
             "https://mail.google.com/mail/u/0#all/18c0ffee",
         ),
+        (
+            "https://poslovi.infostud.com/posao/finance-intern/bat/771805"
+            "?esource=search&trigger_list_position=2&item_index=1&elist=1",
+            "https://poslovi.infostud.com/posao/finance-intern/bat/771805",
+        ),
+        (
+            "https://poslovi.infostud.com/oglasi-za-posao-praksa?page=2",
+            "https://poslovi.infostud.com/oglasi-za-posao-praksa?page=2",
+        ),
     ],
 )
 def test_canonical_url(url, expected):

@@ -47,6 +47,10 @@ def canonical_url(url: str) -> str:
         if m:
             return f"https://www.linkedin.com/jobs/view/{m.group(1)}"
 
+    # Infostud u link oglasa upisuje poziciju na listi; ID oglasa je u putanji.
+    if host == "poslovi.infostud.com" and parts.path.startswith("/posao/"):
+        return urlunsplit((scheme, host, parts.path.rstrip("/"), "", ""))
+
     query = sorted(
         (k, v)
         for k, v in parse_qsl(parts.query, keep_blank_values=True)
